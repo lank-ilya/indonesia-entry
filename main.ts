@@ -1,25 +1,29 @@
-// Indonesia in One Line — one line only, promoting Indonesia to the world
-// through its beaches, mountains, food, culture and people. Gate:
-// /output/entry.txt, UTF-8 text, 1 to 280 characters.
+// indonesia-entry: the program behind the entry for
+// "Indonesia in One Line".
+// It writes one promotional line, 1-280 characters, to entry.txt.
 // Local check: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 
-const CAP = 280;
+const LIMIT = 280;
+const OUT_NAME = "entry.txt";
 
-const line =
-  "Indonesia: sunrise over Bromo feels like the world waking up, the surf in Bali never really ends, and dinner costs less than your airport coffee — come for a week, and stay for the version of you that finally learns how to exhale.";
-
-if (line.length < 1 || line.length > CAP) {
-  console.error(`line is ${line.length} characters, outside the 1-${CAP} cap`);
-  process.exit(1);
-}
-if (line.includes("\n")) {
-  console.error("line must be a single line");
-  process.exit(1);
+function destination(): string {
+  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), line, "utf8");
-console.log(`wrote ${join(outDir, "entry.txt")} (${line.length} characters)`);
+function tagline(): string {
+  return "Indonesia: sunrise over Bromo feels like the world waking up, the surf in Bali never really ends, and dinner costs less than your airport coffee — come for a week, and stay for the version of you that finally learns how to exhale.";
+}
+
+const text = tagline();
+
+if (!text || text.length > LIMIT) {
+  throw new Error(`tagline is ${text.length} chars; it must be 1-${LIMIT}`);
+}
+if (text.includes("\n")) {
+  throw new Error("the tagline must stay on one line");
+}
+
+mkdirSync(destination(), { recursive: true });
+writeFileSync(`${destination()}/${OUT_NAME}`, text, "utf8");
+console.log(`wrote ${OUT_NAME} (${text.length} chars)`);
